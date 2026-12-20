@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Из текста встречи в короткое резюме и список задач.">
+<title>MeetBrief · Итоги встречи</title>
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./style.css">
+<script src="./config.js" defer></script><script src="./app.js" defer></script>
+</head>
+<body>
+<header class="shell top"><a class="brand" href="./"><img alt="" src="./mark.svg" width="36" height="36"> MeetBrief</a><span class="topnote">Рабочее пространство</span></header>
+<main class="shell">
+<div class="intro">
+<p class="eyebrow"><span></span> ЗАМЕТКИ КОМАНДЫ</p>
+<h1>Итоги встречи</h1>
+<p>Вставьте расшифровку, чтобы получить суть разговора и список договорённостей.</p>
+</div>
+<div class="workspace">
+<section class="panel input-panel" aria-labelledby="input-title">
+<div class="panelhead"><span class="step" aria-hidden="true">01</span><h2 id="input-title">Расшифровка встречи</h2></div>
+<form id="form" novalidate>
+<label class="sr" for="transcript">Текст встречи</label>
+<textarea id="transcript" placeholder="Например: договорились показать первую версию в пятницу…" maxlength="15000" aria-describedby="hint input-error"></textarea>
+<div class="under"><button id="sample" type="button" class="link">Вставить пример</button><span id="counter">0 / 15 000</span></div>
+<p class="note" id="hint">Для проверки используйте текст без конфиденциальных данных. При обработке он отправляется модели DeepSeek.</p>
+<p class="error" id="input-error" role="alert" hidden></p>
+<div id="access" hidden><label for="code">Код доступа к демо</label><input id="code" type="password" maxlength="300" autocomplete="off"></div>
+<button id="submit" class="primary" type="submit"><span id="spinner" class="spinner" hidden></span><span id="submitText">Подвести итоги</span><span id="arrow" aria-hidden="true">↗</span></button>
+</form>
+</section>
+<section class="panel output-panel" aria-labelledby="result-title">
+<div class="panelhead"><span class="step" aria-hidden="true">02</span><h2 id="result-title" tabindex="-1">Результат</h2><button id="copy" type="button" class="link" hidden>Скопировать</button></div>
+<p id="previewTag" class="demo" hidden>Демонстрационный режим · без запроса к модели</p>
+<p id="status" class="sr" role="status"></p>
+<div id="empty" class="empty">
+<div class="lines" aria-hidden="true"><i></i><i></i><i></i><b>✧</b></div>
+<strong id="emptyTitle">Здесь появятся итоги</strong>
+<p id="emptyCopy">Короткое резюме и задачи будут в двух отдельных блоках.</p>
+</div>
+<div id="output" hidden>
+<h3>Резюме встречи</h3><p class="summary" id="summary"></p>
+<div class="taskhead"><h3>Задачи</h3><span id="count" class="pill"></span></div>
+<ul id="tasks"></ul><p id="noTasks" class="note" hidden>На встрече не обсуждали задачи.</p>
+</div>
+</section>
+</div>
+<footer><span>MeetBrief</span><span>Резюме стоит сверить с исходной расшифровкой.</span></footer>
+</main>
+</body></html>

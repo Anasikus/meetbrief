@@ -1,0 +1,1 @@
+{"installCommand":"npm ci","outputDirectory":"public","functions":{"api/summarize.js":{"maxDuration":60}}}
