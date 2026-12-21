@@ -200,5 +200,29 @@ test('Проверка доступа не раскрывает код и не �
   });
   const result = await fetch(root + '/api/summarize');
   assert.equal(result.status, 200);
-  assert.deepEqual(await result.json(), { requiresCode: true });
+  assert.deepEqual(await result.json(), { requiresCode: true, provider: null });
+});
+
+test('Workers AI получает текст и серверный токен, клиент получает только результат', async (t) => {
+  const account = 'a'.repeat(32);
+  const { root, post } = await withServer(t, async (url, options) => {
+    assert.equal(url, 'https://api.cloudflare.com/client/v4/accounts/' + account + '/ai/v1/chat/completions');
+    assert.equal(options.headers.Authorization, 'Bearer cf-test');
+    const body = JSON.parse(options.body);
+    assert.equal(body.model, '@cf/openai/gpt-oss-120b');
+    assert.equal(body.messages[1].content, example);
+    assert.equal(body.thinking, undefined);
+    return response(sampleResult);
+  }, { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: 'cf-test' });
+  assert.deepEqual(await (await fetch(root + '/api/summarize')).json(), {
+    requiresCode: false, provider: 'Cloudflare Workers AI',
+  });
+  assert.deepEqual(await (await post(example)).json(), sampleResult);
+});
+
+test('При неполной настройке Cloudflare текст не уходит в DeepSeek', async (t) => {
+  const { post } = await withServer(t, () => assert.fail('provider called'), {
+    CLOUDFLARE_API_TOKEN: 'cf-test', DEEPSEEK_API_KEY: 'test',
+  });
+  assert.equal((await post(example)).status, 503);
 });

@@ -38,7 +38,10 @@ export function createHandler({ env = process.env, fetcher = fetch } = {}) {
         return res.end();
       }
       if (req.method === 'GET') {
-        return send(200, { requiresCode: Boolean(env.DEMO_ACCESS_CODE) });
+        const provider = env.CLOUDFLARE_API_TOKEN
+          ? 'Cloudflare Workers AI'
+          : env.DEEPSEEK_API_KEY ? 'DeepSeek' : null;
+        return send(200, { requiresCode: Boolean(env.DEMO_ACCESS_CODE), provider });
       }
       if (req.method !== 'POST') {
         res.setHeader('Allow', 'GET, POST, OPTIONS');
@@ -57,11 +60,7 @@ export function createHandler({ env = process.env, fetcher = fetch } = {}) {
         if (error instanceof Problem) throw error;
         throw new Problem(400, 'Не удалось прочитать запрос.');
       }
-      const result = await summarize(data?.transcript, {
-        key: env.DEEPSEEK_API_KEY,
-        model: env.DEEPSEEK_MODEL || undefined,
-        fetcher,
-      });
+      const result = await summarize(data?.transcript, { env, fetcher });
       return send(200, result);
     } catch (error) {
       return send(error instanceof Problem ? error.status : 500, {

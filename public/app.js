@@ -40,7 +40,9 @@ function changed() {
     checkedAccess = true;
     fetch(endpoint)
       .then((response) => response.json())
-      .then(({ requiresCode }) => {
+      .then(({ requiresCode, provider }) => {
+        if (provider)
+          $('hint').textContent = 'Текст отправляется в ' + provider + '. Удалите конфиденциальные данные перед отправкой.';
         if (requiresCode) $('access').hidden = false;
       })
       .catch(() => {
