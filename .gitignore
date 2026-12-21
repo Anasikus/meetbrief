@@ -3,3 +3,5 @@
 !.env.example
 .vercel/
 node_modules/
+*.zip
+VIDEO.local.md
