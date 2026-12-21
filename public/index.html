@@ -12,60 +12,128 @@
   </head>
   <body>
     <header class="shell top">
-      <a class="brand" href="./"><img alt="" src="./mark.svg" width="36" height="36" /> MeetBrief</a
-      ><button type="button" class="help" id="help">
-        <span aria-hidden="true">?</span> Как это работает
+      <a class="brand" href="./"><img alt="" src="./mark.svg" width="38" height="38" />MeetBrief</a>
+      <button type="button" class="help" id="help">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.6 9a2.5 2.5 0 1 1 4 2c-1.3.8-1.6 1-1.6 2.3M12 16.5h.01" /></svg
+        >Как это работает
+      </button>
+      <button
+        type="button"
+        id="theme"
+        aria-label="Тёмная тема"
+        aria-pressed="false"
+        title="Переключить тему"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M20.8 13A9 9 0 0 1 11 3a9 9 0 1 0 9.8 10Z" />
+        </svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" />
+        </svg>
       </button>
     </header>
     <main class="shell">
       <div class="intro">
-        <h1>Итоги встречи<span>.</span></h1>
-        <p>Вставьте текст разговора и получите краткое резюме и список задач.</p>
+        <h1>
+          Итоги
+          <span
+            >встречи<svg viewBox="0 0 285 16" preserveAspectRatio="none" aria-hidden="true">
+              <path fill="#ff692c" d="M2 12Q118-8 280 7q8 3-2 4Q142 4 5 16Q-2 16 2 12" /></svg
+          ></span>
+        </h1>
+        <p>Превратите расшифровку разговора в краткое резюме и список задач.</p>
+        <svg class="flight" viewBox="0 0 400 142" aria-hidden="true">
+          <path
+            d="M2 90Q22 68 55 72M222 72C300 72 287 136 254 117S270 42 341 62"
+            stroke-dasharray="5 6"
+            stroke-width="1.8"
+          />
+          <path
+            d="M65 71v2M72 69.5v5M79 66.5v11M86 69.5v5M93 62.5v19M100 57v30M107 65v14M114 68.5v7M121 60v24M128 50v44M135 39.5v65M142 51.5v41M149 62v20M156 66.5v11M163 59.5v25M170 52v40M177 61v22M184 67v10M191 68.5v7M198 64.5v15M205 70v4M212 71v2"
+            stroke="var(--accent)"
+            stroke-width="4.3"
+          />
+          <g transform="rotate(-8 350 57)" stroke-width="2.6">
+            <path d="m307 46 81-22-37 71-9-26-21 7 6-20Z" fill="#ff783e" />
+            <path d="m321 76 16-11 5 4-21 7Z" fill="currentColor" />
+            <path d="m327 56 61-32-51 41 14 30" fill="#fff4e3" />
+            <path d="m352 14-4-9m-8 16-9-6m38 79 9 5" />
+          </g>
+        </svg>
       </div>
       <div class="workspace">
         <section class="panel input-panel" aria-labelledby="input-title">
           <div class="panelhead">
-            <span class="step" aria-hidden="true">01</span>
-            <h2 id="input-title">Расшифровка встречи</h2>
-            <button id="sample" type="button" class="link">Вставить пример</button>
+            <h2 id="input-title">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 5h16M4 10h12M4 15h16M4 20h8" /></svg
+              >Расшифровка<span class="sr"> встречи</span>
+            </h2>
+            <button id="sample" type="button" class="link">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M14 3H5v18h14V8Zm0 0v5h5M9 12h6m-6 4h4" /></svg
+              >Вставить пример
+            </button>
           </div>
           <form id="form" novalidate>
-            <label class="sr" for="transcript">Текст встречи</label>
-            <textarea
-              id="transcript"
-              placeholder="Вставьте расшифровку встречи сюда…"
-              aria-describedby="hint input-error"
-            ></textarea>
-            <div class="under">
-              <button type="button" id="clear" class="link" disabled>Очистить</button
-              ><span id="counter">0 / 15 000</span>
+            <label class="sr" for="transcript">Расшифровка встречи</label>
+            <div class="editor">
+              <textarea
+                id="transcript"
+                placeholder="Вставьте текст встречи сюда…"
+                aria-describedby="hint input-error"
+              ></textarea>
+              <div class="under">
+                <button type="button" id="clear" disabled>
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg
+                  >Очистить
+                </button>
+                <span id="counter">0 / 15 000</span>
+              </div>
             </div>
-
-            <p class="error" id="input-error" role="alert" hidden></p>
             <div id="access" hidden>
-              <label for="code">Код доступа к демо</label
-              ><input id="code" type="password" maxlength="300" autocomplete="off" />
+              <label for="code"
+                ><svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /></svg
+                >Код доступа к демо</label
+              >
+              <input
+                id="code"
+                type="password"
+                maxlength="300"
+                autocomplete="off"
+                placeholder="Введите код"
+              />
             </div>
+            <p class="error" id="input-error" role="alert" hidden></p>
             <button id="submit" class="primary" type="submit">
-              <span id="spinner" class="spinner" hidden></span
-              ><span id="submitText">Подвести итоги</span
-              ><span id="arrow" aria-hidden="true">→</span>
+              <span id="spinner" class="spinner" hidden></span>
+              <span id="arrow" aria-hidden="true"
+                ><svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    d="M10 3c0 6 3 9 8 9-5 0-8 3-8 9 0-6-3-9-8-9 5 0 8-3 8-9ZM19 2v6m-3-3h6"
+                  /></svg
+              ></span>
+              <span id="submitText">Подвести итоги</span>
             </button>
-            <p class="note" id="hint">
-              Текст отправляется в сервис обработки текста. Удалите конфиденциальные данные перед отправкой.
-            </p>
           </form>
         </section>
         <section class="panel output-panel" aria-labelledby="result-title">
           <div class="panelhead">
-            <span class="step" aria-hidden="true">02</span>
-            <h2 id="result-title" tabindex="-1">Результат</h2>
+            <h2 id="result-title" tabindex="-1">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 6l2 2 4-5m3 3h7M4 13l2 2 4-5m3 3h7M4 20h16" /></svg
+              >Результат
+            </h2>
             <button id="copy" type="button" class="link" hidden>Скопировать</button>
           </div>
           <p id="previewTag" class="demo" hidden>Демонстрационный режим · без запроса к модели</p>
           <p id="status" class="sr" role="status"></p>
           <div id="empty" class="empty">
-            <img class="notes" src="./notes.svg" alt="" width="184" height="118" />
+            <img class="notes" src="./notes.svg" alt="" width="212" height="150" />
             <strong id="emptyTitle">Здесь появятся итоги</strong>
             <p id="emptyCopy">Добавьте текст встречи или начните с готового примера.</p>
           </div>
@@ -77,31 +145,31 @@
               <span id="count" class="pill"></span>
             </div>
             <ul id="tasks"></ul>
-            <p id="noTasks" class="note" hidden>На встрече не обсуждали задачи.</p>
+            <p id="noTasks" hidden>На встрече не обсуждали задачи.</p>
           </div>
         </section>
       </div>
       <footer>
-        <span>MeetBrief</span><span>Резюме стоит сверить с исходной расшифровкой.</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8.5 12l2.5 2.5 5-5" /></svg
+        ><span id="hint"
+          >MeetBrief не хранит историю встреч. Перед отправкой удалите конфиденциальные
+          данные.</span
+        >
       </footer>
     </main>
     <dialog id="guide" aria-labelledby="guide-title">
       <h2 id="guide-title">Как это работает</h2>
       <ol>
         <li>Вставьте до 15 000 знаков или нажмите «Вставить пример».</li>
-        <li>
-          Нажмите «Подвести итоги». Если приложение запросит код доступа, введите его и повторите
-          отправку.
-        </li>
+        <li>Если появится поле для кода доступа, введите код. Нажмите «Подвести итоги».</li>
         <li>
           Сверьте задачи с текстом. Если срок или ответственного не назвали, этих полей у задачи не
           будет.
         </li>
-        <li>Нажмите «Скопировать», чтобы отправить итоги команде.</li>
+        <li>Нажмите «Скопировать», чтобы перенести итоги в буфер обмена.</li>
       </ol>
-      <p class="note">
-        При обработке сервер передаёт текст в сервис обработки текста. MeetBrief не хранит историю встреч.
-      </p>
+      <p>Сервер передаёт текст языковой модели. MeetBrief не хранит историю встреч.</p>
       <form method="dialog"><button class="primary">Понятно</button></form>
     </dialog>
   </body>

@@ -4,6 +4,26 @@ const transcript = $('transcript'),
   form = $('form'),
   submit = $('submit');
 const limit = 15000;
+let dark = false;
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  $('theme').setAttribute('aria-pressed', String(dark));
+}
+try {
+  dark = window.localStorage.getItem('meetbrief-theme') === 'dark';
+} catch {
+  // Storage may be disabled in a private window.
+}
+applyTheme();
+$('theme').addEventListener('click', () => {
+  dark = !dark;
+  applyTheme();
+  try {
+    window.localStorage.setItem('meetbrief-theme', dark ? 'dark' : 'light');
+  } catch {
+    // The theme will only last for this page view.
+  }
+});
 const sample =
   'Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.';
 const sampleResult = {
@@ -42,7 +62,10 @@ function changed() {
       .then((response) => response.json())
       .then(({ requiresCode, provider }) => {
         if (provider)
-          $('hint').textContent = 'Текст отправляется в ' + provider + '. Удалите конфиденциальные данные перед отправкой.';
+          $('hint').textContent =
+            'Текст отправляется в ' +
+            provider +
+            '. Удалите конфиденциальные данные перед отправкой.';
         if (requiresCode) $('access').hidden = false;
       })
       .catch(() => {
@@ -69,6 +92,7 @@ function showError(message, invalid = false) {
 }
 function loading(value) {
   busy = value;
+  $('empty').setAttribute('aria-busy', String(value));
   count();
   $('code').readOnly = value;
   submit.disabled = value;
@@ -102,6 +126,7 @@ function render(result) {
         task.deadline && 'Срок: ' + task.deadline,
       ].filter(Boolean)) {
         const part = document.createElement('span');
+        if (label.startsWith('Срок:')) part.className = 'deadline';
         part.textContent = label;
         details.append(part);
       }

@@ -108,7 +108,16 @@ test('Без ключа сервер не выдаёт фиктивный рез
 test('Корневой HTML, JS и CSS доступны, .env не отдаётся', async (t) => {
   const { root } = await withServer(t, () => assert.fail('provider called'));
   assert.match(await (await fetch(root)).text(), /Расшифровка встречи/);
-  for (const path of ['/app.js', '/style.css', '/config.js', '/mark.svg', '/notes.svg'])
+  for (const path of [
+    '/app.js',
+    '/style.css',
+    '/config.js',
+    '/mark.svg',
+    '/notes.svg',
+    '/manrope-cyrillic-wght-normal.woff2',
+    '/manrope-latin-wght-normal.woff2',
+    '/Manrope-LICENSE.txt',
+  ])
     assert.equal((await fetch(root + path)).status, 200);
   assert.equal((await fetch(root + '/.env')).status, 404);
 });
@@ -123,7 +132,9 @@ test('Клиент: пустой ввод, загрузка, ошибка, по�
     addEventListener(name, fn) {
       this.handlers[name] = fn;
     }
-    setAttribute() {}
+    setAttribute(key, value) {
+      this[key] = value;
+    }
     focus() {
       this.focused = true;
     }
@@ -145,13 +156,21 @@ test('Клиент: пустой ввод, загрузка, ошибка, по�
   const fetchMock = async () =>
     ++calls === 1 ? deferred : Response.json({ summary: 'Обсудили отчёт.', tasks: [] });
   vm.runInNewContext(await readFile(new URL('../public/app.js', import.meta.url), 'utf8'), {
-    document: { getElementById: el, createElement: () => new Element() },
+    document: {
+      documentElement: el('html'),
+      getElementById: el,
+      createElement: () => new Element(),
+    },
     location: { protocol: 'http:', hostname: 'localhost' },
     window: {},
     fetch: fetchMock,
     AbortSignal,
     setTimeout,
   });
+  assert.equal(el('html')['data-theme'], 'light');
+  el('theme').handlers.click();
+  assert.equal(el('html')['data-theme'], 'dark');
+  assert.equal(el('theme')['aria-pressed'], 'true');
   const submit = () => el('form').handlers.submit({ preventDefault() {} });
   el('transcript').value = '  ';
   await submit();
@@ -205,24 +224,33 @@ test('Проверка доступа не раскрывает код и не �
 
 test('Workers AI получает текст и серверный токен, клиент получает только результат', async (t) => {
   const account = 'a'.repeat(32);
-  const { root, post } = await withServer(t, async (url, options) => {
-    assert.equal(url, 'https://api.cloudflare.com/client/v4/accounts/' + account + '/ai/v1/chat/completions');
-    assert.equal(options.headers.Authorization, 'Bearer cf-test');
-    const body = JSON.parse(options.body);
-    assert.equal(body.model, '@cf/openai/gpt-oss-120b');
-    assert.equal(body.messages[1].content, example);
-    assert.equal(body.thinking, undefined);
-    return response(sampleResult);
-  }, { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: 'cf-test' });
+  const { root, post } = await withServer(
+    t,
+    async (url, options) => {
+      assert.equal(
+        url,
+        'https://api.cloudflare.com/client/v4/accounts/' + account + '/ai/v1/chat/completions',
+      );
+      assert.equal(options.headers.Authorization, 'Bearer cf-test');
+      const body = JSON.parse(options.body);
+      assert.equal(body.model, '@cf/openai/gpt-oss-120b');
+      assert.equal(body.messages[1].content, example);
+      assert.equal(body.thinking, undefined);
+      return response(sampleResult);
+    },
+    { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: 'cf-test' },
+  );
   assert.deepEqual(await (await fetch(root + '/api/summarize')).json(), {
-    requiresCode: false, provider: 'Cloudflare Workers AI',
+    requiresCode: false,
+    provider: 'Cloudflare Workers AI',
   });
   assert.deepEqual(await (await post(example)).json(), sampleResult);
 });
 
 test('При неполной настройке Cloudflare текст не уходит в DeepSeek', async (t) => {
   const { post } = await withServer(t, () => assert.fail('provider called'), {
-    CLOUDFLARE_API_TOKEN: 'cf-test', DEEPSEEK_API_KEY: 'test',
+    CLOUDFLARE_API_TOKEN: 'cf-test',
+    DEEPSEEK_API_KEY: 'test',
   });
   assert.equal((await post(example)).status, 503);
 });

@@ -2,6 +2,9 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createHandler } from './api/summarize.js';
 const assets = {
+  '/manrope-cyrillic-wght-normal.woff2': ['manrope-cyrillic-wght-normal.woff2', 'font/woff2'],
+  '/manrope-latin-wght-normal.woff2': ['manrope-latin-wght-normal.woff2', 'font/woff2'],
+  '/Manrope-LICENSE.txt': ['Manrope-LICENSE.txt', 'text/plain'],
   '/': ['index.html', 'text/html'],
   '/index.html': ['index.html', 'text/html'],
   '/style.css': ['style.css', 'text/css'],
