@@ -294,6 +294,10 @@ input::placeholder {
   gap: 4px 10px;
   font-variant-numeric: tabular-nums;
 }
+#pasteHint {
+  font-size: 14px;
+  color: var(--muted);
+}
 #paste {
   color: var(--ink);
   gap: 6px;

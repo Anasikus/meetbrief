@@ -164,6 +164,7 @@ async function createClient(fetchMock, window = {}, navigator = {}) {
     fetch: fetchMock,
     AbortSignal,
     setTimeout,
+    clearTimeout,
   });
   return el;
 }
@@ -202,6 +203,20 @@ test('Буфер обмена: вставка, отмена замены, пус
   assert.equal(el('transcript').value, 'Другой разговор');
   assert.equal(el('paste').disabled, false);
   assert.deepEqual(methods, ['GET']);
+});
+
+test('Ожидание разрешения на вставку ограничено по времени', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const el = await createClient(() => assert.fail('unexpected request'), {}, {
+    clipboard: { readText: () => new Promise(() => {}) },
+  });
+  const pending = el('paste').handlers.click();
+  assert.equal(el('pasteHint').hidden, false);
+  t.mock.timers.tick(15000);
+  await pending;
+  assert.equal(el('paste').disabled, false);
+  assert.equal(el('pasteHint').hidden, true);
+  assert.match(el('input-error').textContent, /Вставить/);
 });
 
 test('Клиент: пустой ввод, загрузка, ошибка, повтор и отсутствие задач', async () => {

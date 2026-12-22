@@ -54,6 +54,7 @@ function resetOutput() {
 }
 let checkedAccess = false;
 function changed() {
+  $('pasteHint').hidden = true;
   resetOutput();
   count();
   if (transcript.value.trim() && transcript.value.length <= limit && !onlyDemo && !checkedAccess) {
@@ -155,8 +156,15 @@ $('paste').addEventListener('click', async () => {
   const before = transcript.value;
   readingClipboard = true;
   count();
+  let timer;
   try {
-    const text = await navigator.clipboard.readText();
+    $('pasteHint').hidden = false;
+    const text = await Promise.race([
+      navigator.clipboard.readText(),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Clipboard timeout')), 15000);
+      }),
+    ]);
     if (busy || transcript.value !== before) return;
     if (!text.trim()) {
       showError('В буфере обмена нет текста. Скопируйте расшифровку и попробуйте ещё раз.');
@@ -170,6 +178,8 @@ $('paste').addEventListener('click', async () => {
     );
     transcript.focus();
   } finally {
+    clearTimeout(timer);
+    $('pasteHint').hidden = true;
     readingClipboard = false;
     count();
   }
