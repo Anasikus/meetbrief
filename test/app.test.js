@@ -110,6 +110,8 @@ test('Корневой HTML, JS и CSS доступны, .env не отдаёт�
   assert.match(await (await fetch(root)).text(), /Расшифровка встречи/);
   for (const path of [
     '/app.js',
+    '/examples.html',
+    '/examples.js',
     '/style.css',
     '/config.js',
     '/mark.svg',
@@ -121,7 +123,7 @@ test('Корневой HTML, JS и CSS доступны, .env не отдаёт�
     assert.equal((await fetch(root + path)).status, 200);
   assert.equal((await fetch(root + '/.env')).status, 404);
 });
-test('Клиент: пустой ввод, загрузка, ошибка, повтор и отсутствие задач', async () => {
+async function createClient(fetchMock, window = {}, navigator = {}) {
   class Element {
     constructor() {
       this.value = '';
@@ -150,11 +152,6 @@ test('Клиент: пустой ввод, загрузка, ошибка, по�
     if (!dom.has(id)) dom.set(id, new Element());
     return dom.get(id);
   };
-  let calls = 0,
-    unblock;
-  const deferred = new Promise((resolve) => (unblock = resolve));
-  const fetchMock = async () =>
-    ++calls === 1 ? deferred : Response.json({ summary: 'Обсудили отчёт.', tasks: [] });
   vm.runInNewContext(await readFile(new URL('../public/app.js', import.meta.url), 'utf8'), {
     document: {
       documentElement: el('html'),
@@ -162,11 +159,58 @@ test('Клиент: пустой ввод, загрузка, ошибка, по�
       createElement: () => new Element(),
     },
     location: { protocol: 'http:', hostname: 'localhost' },
-    window: {},
+    window,
+    navigator,
     fetch: fetchMock,
     AbortSignal,
     setTimeout,
   });
+  return el;
+}
+
+test('Буфер обмена: вставка, отмена замены, пустой текст и запрет браузера', async () => {
+  const methods = [];
+  let text = 'Лена: Сверим отчёт.\nАнтон: Хорошо.';
+  let replace = false;
+  const clipboard = { readText: async () => text };
+  const el = await createClient(
+    async (_, options) => {
+      methods.push(options?.method || 'GET');
+      return Response.json({ requiresCode: true });
+    },
+    { confirm: () => replace },
+    { clipboard },
+  );
+  const paste = el('paste').handlers.click;
+  await paste();
+  assert.equal(el('transcript').value, text);
+  assert.equal(el('counter').textContent, text.length + ' / 15 000');
+  text = 'Другой разговор';
+  await paste();
+  assert.match(el('transcript').value, /Антон/);
+  replace = true;
+  await paste();
+  assert.equal(el('transcript').value, text);
+  text = '  ';
+  await paste();
+  assert.match(el('input-error').textContent, /нет текста/);
+  clipboard.readText = async () => {
+    throw new Error('denied');
+  };
+  await paste();
+  assert.match(el('input-error').textContent, /правой кнопкой/);
+  assert.equal(el('transcript').value, 'Другой разговор');
+  assert.equal(el('paste').disabled, false);
+  assert.deepEqual(methods, ['GET']);
+});
+
+test('Клиент: пустой ввод, загрузка, ошибка, повтор и отсутствие задач', async () => {
+  let calls = 0,
+    unblock;
+  const deferred = new Promise((resolve) => (unblock = resolve));
+  const el = await createClient(async () =>
+    ++calls === 1 ? deferred : Response.json({ summary: 'Обсудили отчёт.', tasks: [] }),
+  );
   assert.equal(el('html')['data-theme'], 'light');
   el('theme').handlers.click();
   assert.equal(el('html')['data-theme'], 'dark');
@@ -184,6 +228,7 @@ test('Клиент: пустой ввод, загрузка, ошибка, по�
   el('transcript').value = 'Обсудили отчёт.';
   const first = submit();
   assert.equal(el('submit').disabled, true);
+  assert.equal(el('paste').disabled, true);
   assert.equal(el('spinner').hidden, false);
   await submit();
   assert.equal(calls, 1);

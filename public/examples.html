@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Примеры встреч · MeetBrief</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./examples.js"></script>
+  </head>
+  <body>
+    <header class="shell top">
+      <a class="brand" href="./"><img alt="" src="./mark.svg" width="38" height="38" />MeetBrief</a>
+      <a class="link" href="./">К приложению →</a>
+    </header>
+    <main class="shell examples">
+      <h1>Примеры встреч</h1>
+      <p>
+        20 вымышленных разговоров для проверки MeetBrief. Выберите встречу, скопируйте текст и
+        вставьте его в приложение.
+      </p>
+      <section class="panel">
+        <label for="meeting">Выберите встречу</label>
+        <select id="meeting"></select>
+        <p class="pill" id="topic"></p>
+        <div id="conversation" tabindex="0"></div>
+        <button class="primary" id="copyExample" type="button">Скопировать расшифровку</button>
+        <p role="status" id="feedback"></p>
+        <details>
+          <summary>Что проверить в результате</summary>
+          <p id="check"></p>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

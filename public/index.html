@@ -87,6 +87,15 @@
                 aria-describedby="hint input-error"
               ></textarea>
               <div class="under">
+                <button type="button" id="paste" aria-label="Вставить из буфера обмена">
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <rect x="8" y="3" width="8" height="4" rx="1.5" />
+                    <path
+                      d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 12h6m-6 4h4"
+                    />
+                  </svg>
+                  <span>Вставить<span class="paste-detail"> из буфера обмена</span></span>
+                </button>
                 <button type="button" id="clear" disabled>
                   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg
                   >Очистить
@@ -161,7 +170,9 @@
     <dialog id="guide" aria-labelledby="guide-title">
       <h2 id="guide-title">Как это работает</h2>
       <ol>
-        <li>Вставьте до 15 000 знаков или нажмите «Вставить пример».</li>
+        <li>
+          Скопируйте текст встречи и нажмите «Вставить из буфера обмена». Лимит — 15 000 знаков.
+        </li>
         <li>Если появится поле для кода доступа, введите код. Нажмите «Подвести итоги».</li>
         <li>
           Сверьте задачи с текстом. Если срок или ответственного не назвали, этих полей у задачи не
@@ -169,6 +180,11 @@
         </li>
         <li>Нажмите «Скопировать», чтобы перенести итоги в буфер обмена.</li>
       </ol>
+      <p>
+        <a href="./examples.html" target="_blank" rel="noopener"
+          >Открыть примеры встреч в новой вкладке ↗</a
+        >
+      </p>
       <p>Сервер передаёт текст языковой модели. MeetBrief не хранит историю встреч.</p>
       <form method="dialog"><button class="primary">Понятно</button></form>
     </dialog>

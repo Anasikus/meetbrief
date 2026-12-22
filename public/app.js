@@ -81,7 +81,9 @@ $('clear').addEventListener('click', () => {
   changed();
   transcript.focus();
 });
+let readingClipboard = false;
 function count() {
+  $('paste').disabled = busy || readingClipboard;
   $('clear').disabled = busy || !transcript.value;
   $('counter').textContent = transcript.value.length.toLocaleString('ru-RU') + ' / 15 000';
 }
@@ -141,16 +143,39 @@ function render(result) {
   $('result-title').focus();
 }
 transcript.addEventListener('input', changed);
-$('sample').addEventListener('click', () => {
-  if (
-    transcript.value.trim() &&
-    transcript.value.trim() !== sample &&
-    !window.confirm('Заменить текущий текст примером?')
-  )
-    return;
-  transcript.value = sample;
+function replaceTranscript(text, question) {
+  if (transcript.value === text) return transcript.focus();
+  if (transcript.value.trim() && !window.confirm(question)) return;
+  transcript.value = text;
   changed();
   transcript.focus();
+}
+$('paste').addEventListener('click', async () => {
+  if (busy || readingClipboard) return;
+  const before = transcript.value;
+  readingClipboard = true;
+  count();
+  try {
+    const text = await navigator.clipboard.readText();
+    if (busy || transcript.value !== before) return;
+    if (!text.trim()) {
+      showError('В буфере обмена нет текста. Скопируйте расшифровку и попробуйте ещё раз.');
+      return;
+    }
+    replaceTranscript(text, 'Заменить текущий текст содержимым буфера обмена?');
+  } catch {
+    if (busy || transcript.value !== before) return;
+    showError(
+      'Не удалось прочитать буфер. Нажмите правой кнопкой мыши на поле или удерживайте его пальцем и выберите «Вставить».',
+    );
+    transcript.focus();
+  } finally {
+    readingClipboard = false;
+    count();
+  }
+});
+$('sample').addEventListener('click', () => {
+  replaceTranscript(sample, 'Заменить текущий текст примером?');
 });
 form.addEventListener('submit', async (event) => {
   event.preventDefault();

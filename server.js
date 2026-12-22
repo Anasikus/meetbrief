@@ -7,6 +7,8 @@ const assets = {
   '/Manrope-LICENSE.txt': ['Manrope-LICENSE.txt', 'text/plain'],
   '/': ['index.html', 'text/html'],
   '/index.html': ['index.html', 'text/html'],
+  '/examples.html': ['examples.html', 'text/html'],
+  '/examples.js': ['examples.js', 'application/javascript'],
   '/style.css': ['style.css', 'text/css'],
   '/app.js': ['app.js', 'application/javascript'],
   '/config.js': ['config.js', 'application/javascript'],
